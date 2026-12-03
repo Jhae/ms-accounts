@@ -1,0 +1,145 @@
+openapi: '3.0.1'
+info:
+  contact:
+    name: Jhonatan Arones
+    email: "jhonatan98181@gmail.com"
+  title: "API Cuentas"
+  description: "Api para operar con cuentas de clientes"
+  version: "1.0.0"
+
+
+servers:
+  - url: /operations/ms-accounts
+    description: Servidor de producción
+
+tags:
+  - name: Accounts
+    description: Operaciones solo de consulta de cuentas
+
+paths:
+  /accounts/{clientId}:
+    parameters:
+        #- $ref: "#/components/parameters/token"
+        - name: clientId
+          in: path
+          description: id del cliente
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+            example: 1
+    get:
+      operationId: getAccountsByCliId
+      tags:
+        - Accounts
+      summary: Consultar cuentas de un cliente
+      description: Trae arreglo con todas las cuentas de cliente
+      security:
+        - BearerAuth: []
+      
+      responses:
+        "200":
+          description: "Se devuelven todas las cuentas de cliente"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AccountResponseDto"
+        "400":
+          $ref: "#/components/responses/BadRequestValidation"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+
+components:
+  # parameters:
+  #   token:
+  #     name: token
+  #     description: Bearer Token
+  #     in: header
+  #     schema:
+  #       type: string
+  #     required: true
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    AccountResponseDto:
+      type: object
+      description: Representacion la cuenta de un cliente
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: id de la cuenta
+          example: 1
+        cliId:
+          type: integer
+          format: int64
+          description: id del cliente
+          example: 1
+        number:
+          type: string
+          description: numero de cuenta
+          example: '1234567890'
+        currency:
+          enum: [PEN, USD]
+          description: moneda de la cuenta
+          example: 'PEN'
+        balance:
+          type: string
+          description: saldo actual de la cuenta
+          example: '1000.52'
+        status:
+          enum: [ACTIVE, BLOCKED]
+          description: estado de la cuenta
+          example: 'ACTIVE'
+
+        createdAt:
+          type: string
+          format: date-time
+          description: fecha de creacion del usuario
+          example: 2026-11-13T08:55:00-05:00
+        updatedAt:
+          type: string
+          format: date-time
+          description: fecha de actualizcion del usuario
+          example: 2026-11-13T08:55:00-05:00
+  
+    ValidationErrorResponse:
+      type: object
+      description: Mapa de errores de validaciones
+      additionalProperties:
+        type: string
+      example:
+        nombre: El nombre debe tener al menos 3 letras
+        mail: El mail debe ser correo valido
+
+
+  responses:
+
+    BadRequestValidation:
+      description: Error de validaciones de datos
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ValidationErrorResponse"
+
+    Forbidden:
+      description: No autorizado (Token inválido o ausente)
+
+    Unauthorized:
+      description: "Prohibido (El token no contiene el rol requerido)"
+    
+    InternalServerError:
+      description: Error interno no esperado
