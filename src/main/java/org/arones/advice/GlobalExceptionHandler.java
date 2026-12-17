@@ -16,7 +16,7 @@ public class GlobalExceptionHandler {
     public Response hanle(Exception exception) {
         log.error("ha ocurrido un error no controlado", exception);
         return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
-                .entity(Collections.singletonMap("message", "Ha sucedido un problema"))
+                .entity(Collections.singletonMap("message", "Ha ocurrido un problema"))
                 .build();
     }
 }

@@ -1,0 +1,5 @@
+databaseChangeLog:
+  - include:
+      file: changes/001_create_tables_clients_accounts_external_accounts.sql
+  - include:
+      file: changes/002_insert_tables_clients_accounts_external_accounts.sql

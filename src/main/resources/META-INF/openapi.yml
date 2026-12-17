@@ -9,7 +9,7 @@ info:
 
 
 servers:
-  - url: /operations/ms-accounts
+  - url: http://localhost:8080
     description: Servidor de producción
 
 tags:
@@ -17,27 +17,26 @@ tags:
     description: Operaciones solo de consulta de cuentas
 
 paths:
-  /accounts/{clientId}:
-    parameters:
-        #- $ref: "#/components/parameters/token"
-        - name: clientId
-          in: path
-          description: id del cliente
-          required: true
-          schema:
-            type: integer
-            format: int64
-            minimum: 1
-            example: 1
+  /{clientId}/accounts:
     get:
       operationId: getAccountsByCliId
       tags:
         - Accounts
-      summary: Consultar cuentas de un cliente
-      description: Trae arreglo con todas las cuentas de cliente
+      summary: Consultar cuentas de un cliente interno
+      description: Trae arreglo con todas las cuentas de cliente del banco
+      parameters:
+          #- $ref: "#/components/parameters/token"
+          - name: clientId
+            in: path
+            description: id del cliente
+            required: true
+            schema:
+              type: integer
+              format: int64
+              minimum: 1
+              example: 1
       security:
         - BearerAuth: []
-      
       responses:
         "200":
           description: "Se devuelven todas las cuentas de cliente"
@@ -47,6 +46,80 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/AccountResponseDto"
+        "400":
+          $ref: "#/components/responses/BadRequestValidation"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /anyAccounts/{account}/owner:
+    get:
+      operationId: getAccountOwner
+      tags:
+        - Accounts
+      summary: Consultar nombre de propietario de cuenta
+      description: Devuelve el nombre completo de propietario asociado a una cuenta
+      parameters:
+          #- $ref: "#/components/parameters/token"
+          - name: account
+            in: path
+            description: numero de cuenta
+            required: true
+            schema:
+              type: string
+              format: int64
+              pattern: '^[0-9]+$'
+              minLength: 7
+              example: '1234567'
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: "Se devulve datos del propietario de la cuenta"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountOwnerRsDto"
+        "400":
+          $ref: "#/components/responses/BadRequestValidation"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /anyAccounts/{account}:
+    get:
+      operationId: getAnyAccount
+      tags:
+        - Accounts
+      summary: Consultar datos de una cuenta interna o externa
+      description: Devuelve los datos de la cuenta interna o externa
+      parameters:
+          #- $ref: "#/components/parameters/token"
+          - name: account
+            in: path
+            description: numero de cuenta
+            required: true
+            schema:
+              type: string
+              format: int64
+              pattern: '^[0-9]+$'
+              minLength: 7
+              example: '1234567'
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: "Se devuelven los datos de la cuenta interna o externa"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnyAccountResponseDto"
         "400":
           $ref: "#/components/responses/BadRequestValidation"
         "401":
@@ -115,7 +188,97 @@ components:
           format: date-time
           description: fecha de actualizcion del usuario
           example: 2026-11-13T08:55:00-05:00
-  
+
+    AccountOwnerRsDto:
+      type: object
+      description: Representacion de datos de propietario de un cuenta
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: id de la cuenta
+          example: 1
+        docNumber:
+          type: string
+          description: Numero de documento del propietario de la cuenta
+          example: "78485569"
+        fullName:
+          type: string
+          description: Nombre completo del propietario de la cuenta
+          example: "Pepe Alvarez"
+        email:
+          type: string
+          format: email
+          description: correo del propietario de la cuenta
+          example: 'jhonatan@dom.com'
+
+        createdAt:
+          type: string
+          format: date-time
+          description: fecha de creacion del usuario
+          example: 2026-11-13T08:55:00-05:00
+        updatedAt:
+          type: string
+          format: date-time
+          description: fecha de actualizcion del usuario
+          example: 2026-11-13T08:55:00-05:00
+
+    AnyAccountResponseDto:
+      type: object
+      description: Representacion de datos de una cuenta interna o externa
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: id de la cuenta
+          example: 1
+        cliId:
+          type: integer
+          format: int64
+          description: id del propietario de la cuenta
+          example: 1
+        number:
+          nullable: true
+          type: string
+          description: Numero de cuenta
+          example: "321654789"
+        cci:
+          nullable: true
+          type: string
+          description: Numero de cuenta
+          example: "01868432165498478659"
+        currency:
+          type: string
+          enum: [PEN, USD]
+          description: moneda de la cuenta
+          example: "PEN"
+        balance:
+          type: string
+          nullable: true
+          description: saldo de la cuenta
+          example: "1000.00"
+        status:
+          type: string
+          nullable: true
+          enum: [ACTIVE, BLOCKED, null]
+          description: estado de la cuenta
+          example: "ACTIVE"
+        internal:
+          type: boolean
+          description: indica si la cuenta es interna o externa
+          example: true
+
+        createdAt:
+          type: string
+          format: date-time
+          description: fecha de creacion del usuario
+          example: 2026-11-13T08:55:00-05:00
+        updatedAt:
+          type: string
+          format: date-time
+          description: fecha de actualizcion del usuario
+          example: 2026-11-13T08:55:00-05:00
+
     ValidationErrorResponse:
       type: object
       description: Mapa de errores de validaciones
@@ -136,10 +299,10 @@ components:
             $ref: "#/components/schemas/ValidationErrorResponse"
 
     Forbidden:
-      description: No autorizado (Token inválido o ausente)
+      description: "Prohibido (El token no contiene el rol requerido)"
 
     Unauthorized:
-      description: "Prohibido (El token no contiene el rol requerido)"
+      description: "No autorizado (Token inválido o ausente)"
     
     InternalServerError:
       description: Error interno no esperado

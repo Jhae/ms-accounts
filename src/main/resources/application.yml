@@ -1,50 +1,56 @@
 mp:
-#  messaging:
-#    # Avro
-#    connector:
-#      smallrye-kafka:
-#        schema:
-#          registry:
-#            url: "http://localhost:8084"
-#        apicurio:
-#          registry:
-#            url: "http://localhost:8084"
-#    outgoing:
-#      new-user-topic-out:
-#        topic: "new-user-topic"
-#        connector: "smallrye-kafka"
-#        # Avro
-#        value:
-#          serializer: "io.confluent.kafka.serializers.KafkaAvroSerializer"
-#    incoming:
-#      new-user-notif-topic-in:
-#        auto:
-#          offset:
-#            reset: "earliest"
-#        topic: "new-user-notif-topic"
-#        connector: "smallrye-kafka"
-#        # Confluent
-#        group:
-#          id: "group-notified-new-user-updaters"
+  messaging:
+    # Avro
+    connector:
+      smallrye-kafka:
+        schema:
+          registry:
+            # Sobreescrito Helm por ambiente
+            url: "http://localhost:8084"
+        specific:
+          avro:
+            reader: true
+        apicurio:
+          registry:
+            url: "http://localhost:8084"
+    outgoing:
+      validated-balance-event-out:
+        topic: "validated-balance-event"
+        connector: "smallrye-kafka"
+        # Avro
+        value:
+          serializer: "io.confluent.kafka.serializers.KafkaAvroSerializer"
+    incoming:
+      validate-balance-cmd-in:
+        auto:
+          offset:
+            reset: "earliest"
+        topic: "validate-balance-cmd"
+        value:
+          deserializer: "io.confluent.kafka.serializers.KafkaAvroDeserializer"
+        connector: "smallrye-kafka"
+        # Confluent
+        group:
+          id: "validate-balance-cmd-group"
 
   openapi:
     scan:
       disable: true
 
-#kafka:
-#  bootstrap:
-#    servers: localhost:9092
-#  security:
-#    protocol: SASL_PLAINTEXT
-#  sasl:
-#    mechanism: PLAIN
-#    jaas:
-#      config: 'org.apache.kafka.common.security.plain.PlainLoginModule required username="ms-accounts" password="contrasena";'
+kafka:
+  bootstrap:
+    # Sobreescrito Helm por ambiente
+    servers: localhost:9092
+  security:
+    protocol: SASL_PLAINTEXT
+  sasl:
+    mechanism: PLAIN
+    jaas:
+      # Sobreescrito Helm por ambiente
+      config: 'org.apache.kafka.common.security.plain.PlainLoginModule required username="ms-accounts" password="contrasena";'
 
 quarkus:
-  application:
-    name: "@project.artifactId@"
-    version: "@project.version@"
+  # Sobreescrito Helm por ambiente
   datasource:
     db-kind: postgresql
     username: pguser
@@ -78,20 +84,25 @@ quarkus:
 
   oidc:
     client-id: theApp
+    # Sobreescrito Helm por ambiente
     auth-server-url: "http://localhost:9090/realms/myrealm"
     credentials:
+      # Sobreescrito Helm por ambiente
       secret: KZMJqQauhuuEEI5XtKmwiaUVYcWnOcAuC88h8sETWCSS0VsWP10zEjP1v1ALUvpluU6Vfhdd7kYRW5Yj0t0Lgt
 
   otel:
     sdk:
+      # Sobreescrito Helm por ambiente
       disabled: false
     service:
       name: "${quarkus.application.name}-${quarkus.application.version}"
     enabled: true
-    traces:
-          exporter: "otlp"
+#    traces:
+#          exporter: "otlp"
     exporter:
       otlp:
+        protocol: grpc
+        # Sobreescrito Helm por ambiente
         endpoint: http://localhost:4317
 
   micrometer:
@@ -105,12 +116,14 @@ quarkus:
       format: "%d{yyyy-MM-dd HH:mm:ss,SSS} %-5p [%c.%M] (%t) [traceId=%X{traceId}, spanId=%X{spanId}] %s%e%n"
     category:
       "org.arones":
+        # Sobreescrito Helm por ambiente
         level: DEBUG
 
   http:
-    port: 8080
-    root-path: "/operations/ms-accounts"
-    non-application-root-path: "/q"
+    # Sobreescrito Helm por ambiente
+    port: 8087
+#    root-path: "/operations/ms-accounts"
+#    non-application-root-path: "/q"
     cors:
       enabled: true
       origins: "*"
